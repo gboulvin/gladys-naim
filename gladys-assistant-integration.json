@@ -3,177 +3,458 @@
   "type": "device",
   "name": "Naim",
   "description": {
-    "en": "Streamers Naim",
-    "fr": "Intégration Naim pour Gladys Assistant.",
-    "de": "Naim-Integration für Gladys Assistant.",
-    "es": "Integración de Naim para Gladys Assistant."
+    "en": "Control your Naim streamers: playback, volume and now playing, locally",
+    "fr": "Pilotez vos streamers Naim : lecture, volume et morceau en cours, en local",
+    "de": "Steuern Sie Ihre Naim-Streamer lokal: Wiedergabe, Lautstärke und aktueller Titel",
+    "es": "Controle sus streamers Naim en local: reproducción, volumen y pista actual"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-naim:1.0.0",
-  "gladys_version": ">=5.1.0",
+  "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-naim/main/cover.png",
   "categories": ["multimedia"],
-  "transports": ["local", "cloud"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
-      "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
       },
-      "links": [
-        {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
-        }
-      ]
+      "description": {
+        "en": "Enter the IP address of your Naim streamer. It talks to Gladys over your home network only, no account needed. Give it a fixed address in your router.",
+        "fr": "Saisissez l'adresse IP de votre streamer Naim. Il dialogue avec Gladys sur votre réseau local uniquement, sans compte. Donnez-lui une adresse fixe dans votre box.",
+        "de": "Geben Sie die IP-Adresse Ihres Naim-Streamers ein. Er kommuniziert nur über Ihr Heimnetz mit Gladys, ohne Konto. Weisen Sie ihm im Router eine feste Adresse zu.",
+        "es": "Introduzca la dirección IP de su streamer Naim. Se comunica con Gladys solo por su red local, sin cuenta. Asígnele una dirección fija en su router."
+      }
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "host",
+      "type": "string",
+      "label": {
+        "en": "Streamer address",
+        "fr": "Adresse du streamer",
+        "de": "Adresse des Streamers",
+        "es": "Dirección del streamer"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
+      "description": {
+        "en": "IP address or host name of the streamer on your network.",
+        "fr": "Adresse IP ou nom d'hôte du streamer sur votre réseau.",
+        "de": "IP-Adresse oder Hostname des Streamers in Ihrem Netzwerk.",
+        "es": "Dirección IP o nombre de host del streamer en su red."
+      },
+      "placeholder": {
+        "en": "e.g. 192.168.1.50",
+        "fr": "ex. 192.168.1.50",
+        "de": "z. B. 192.168.1.50",
+        "es": "p. ej. 192.168.1.50"
+      },
       "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "default": ""
     },
     {
-      "key": "longitude",
+      "key": "port",
       "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "label": {
+        "en": "API port",
+        "fr": "Port de l'API",
+        "de": "API-Port",
+        "es": "Puerto de la API"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "description": {
+        "en": "Port of the streamer's local API (15081 unless you changed it).",
+        "fr": "Port de l'API locale du streamer (15081 sauf modification).",
+        "de": "Port der lokalen API des Streamers (15081, sofern nicht geändert).",
+        "es": "Puerto de la API local del streamer (15081 salvo cambio)."
+      },
       "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "default": 15081,
+      "min": 1,
+      "max": 65535
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the streamer is read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture du streamer, en secondes (une minute minimum).",
+        "de": "Wie oft der Streamer gelesen wird, in Sekunden (mindestens eine Minute).",
+        "es": "Frecuencia de lectura del streamer, en segundos (mínimo un minuto)."
       },
       "required": false,
-      "default": 300,
+      "default": 60,
       "min": 60,
       "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "timeout_seconds": 15
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "track_changed",
+      "label": {
+        "en": "Track changed",
+        "fr": "Morceau changé",
+        "de": "Titel gewechselt",
+        "es": "Pista cambiada"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A new track starts on a Naim streamer.",
+        "fr": "Un nouveau morceau démarre sur un streamer Naim.",
+        "de": "Auf einem Naim-Streamer startet ein neuer Titel.",
+        "es": "Empieza una nueva pista en un streamer Naim."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Streamer",
+            "fr": "Streamer",
+            "de": "Streamer",
+            "es": "Streamer"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "title",
+          "type": "string",
+          "label": {
+            "en": "Title",
+            "fr": "Titre",
+            "de": "Titel",
+            "es": "Título"
+          }
         },
         {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "key": "artist",
+          "type": "string",
+          "label": {
+            "en": "Artist",
+            "fr": "Artiste",
+            "de": "Künstler",
+            "es": "Artista"
+          }
+        },
+        {
+          "key": "album",
+          "type": "string",
+          "label": {
+            "en": "Album",
+            "fr": "Album",
+            "de": "Album",
+            "es": "Álbum"
+          }
+        }
+      ]
+    },
+    {
+      "key": "power_changed",
+      "label": {
+        "en": "Power changed",
+        "fr": "Alimentation changée",
+        "de": "Stromstatus geändert",
+        "es": "Encendido cambiado"
+      },
+      "description": {
+        "en": "A Naim streamer wakes up or goes to standby.",
+        "fr": "Un streamer Naim s'allume ou passe en veille.",
+        "de": "Ein Naim-Streamer schaltet sich ein oder in den Standby.",
+        "es": "Un streamer Naim se enciende o pasa a espera."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Streamer",
+            "fr": "Streamer",
+            "de": "Streamer",
+            "es": "Streamer"
+          }
+        },
+        {
+          "key": "state",
+          "type": "select",
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "on",
+              "label": {
+                "en": "On",
+                "fr": "Allumé",
+                "de": "Ein",
+                "es": "Encendido"
+              }
+            },
+            {
+              "value": "standby",
+              "label": {
+                "en": "Standby",
+                "fr": "Veille",
+                "de": "Standby",
+                "es": "En espera"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "state",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "set_volume",
+      "label": {
+        "en": "Set the volume",
+        "fr": "Régler le volume",
+        "de": "Lautstärke einstellen",
+        "es": "Ajustar el volumen"
+      },
       "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+        "en": "Set the volume of the streamer, from 0 to 100.",
+        "fr": "Règle le volume du streamer, de 0 à 100.",
+        "de": "Stellt die Lautstärke des Streamers von 0 bis 100 ein.",
+        "es": "Ajusta el volumen del streamer, de 0 a 100."
       },
       "timeout_seconds": 15,
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "key": "volume",
+          "type": "number",
+          "label": {
+            "en": "Volume",
+            "fr": "Volume",
+            "de": "Lautstärke",
+            "es": "Volumen"
+          },
+          "required": true,
+          "default": 30,
+          "min": 0,
+          "max": 100
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "volume",
+          "type": "number",
+          "label": {
+            "en": "Volume set",
+            "fr": "Volume réglé",
+            "de": "Eingestellte Lautstärke",
+            "es": "Volumen ajustado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "player_command",
+      "label": {
+        "en": "Control playback",
+        "fr": "Contrôler la lecture",
+        "de": "Wiedergabe steuern",
+        "es": "Controlar la reproducción"
+      },
+      "description": {
+        "en": "Play, pause, stop or skip a track on the streamer.",
+        "fr": "Lance, met en pause, arrête ou change de morceau.",
+        "de": "Startet, pausiert, stoppt oder überspringt einen Titel.",
+        "es": "Reproduce, pausa, detiene o cambia de pista."
+      },
+      "timeout_seconds": 15,
+      "fields": [
+        {
+          "key": "command",
+          "type": "select",
+          "label": {
+            "en": "Command",
+            "fr": "Commande",
+            "de": "Befehl",
+            "es": "Comando"
+          },
+          "required": true,
+          "default": "play",
+          "options": [
+            {
+              "value": "play",
+              "label": {
+                "en": "Play",
+                "fr": "Lecture",
+                "de": "Wiedergabe",
+                "es": "Reproducir"
+              }
+            },
+            {
+              "value": "pause",
+              "label": {
+                "en": "Pause",
+                "fr": "Pause",
+                "de": "Pause",
+                "es": "Pausa"
+              }
+            },
+            {
+              "value": "stop",
+              "label": {
+                "en": "Stop",
+                "fr": "Arrêt",
+                "de": "Stopp",
+                "es": "Detener"
+              }
+            },
+            {
+              "value": "next",
+              "label": {
+                "en": "Next track",
+                "fr": "Morceau suivant",
+                "de": "Nächster Titel",
+                "es": "Pista siguiente"
+              }
+            },
+            {
+              "value": "prev",
+              "label": {
+                "en": "Previous track",
+                "fr": "Morceau précédent",
+                "de": "Vorheriger Titel",
+                "es": "Pista anterior"
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "key": "sent",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Command sent",
+            "fr": "Commande envoyée",
+            "de": "Befehl gesendet",
+            "es": "Comando enviado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "set_power",
+      "label": {
+        "en": "Turn on or standby",
+        "fr": "Allumer ou mettre en veille",
+        "de": "Einschalten oder Standby",
+        "es": "Encender o poner en espera"
+      },
+      "description": {
+        "en": "Wake the streamer up or put it in standby.",
+        "fr": "Allume le streamer ou le met en veille.",
+        "de": "Schaltet den Streamer ein oder in den Standby.",
+        "es": "Enciende el streamer o lo pone en espera."
+      },
+      "timeout_seconds": 15,
+      "fields": [
+        {
+          "key": "state",
+          "type": "select",
+          "label": {
+            "en": "State",
+            "fr": "État",
+            "de": "Zustand",
+            "es": "Estado"
+          },
+          "required": true,
+          "default": "on",
+          "options": [
+            {
+              "value": "on",
+              "label": {
+                "en": "On",
+                "fr": "Allumé",
+                "de": "Ein",
+                "es": "Encendido"
+              }
+            },
+            {
+              "value": "standby",
+              "label": {
+                "en": "Standby",
+                "fr": "Veille",
+                "de": "Standby",
+                "es": "En espera"
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "key": "state",
+          "type": "string",
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "now_playing",
+      "label": {
+        "en": "Naim now playing",
+        "fr": "Naim en lecture",
+        "de": "Naim läuft gerade",
+        "es": "Naim en reproducción"
       },
-      "icon": "activity",
+      "description": {
+        "en": "Current track, volume and playback shortcuts of the streamer.",
+        "fr": "Morceau en cours, volume et raccourcis de lecture du streamer.",
+        "de": "Aktueller Titel, Lautstärke und Wiedergabe-Tasten des Streamers.",
+        "es": "Pista actual, volumen y atajos de reproducción del streamer."
+      },
+      "icon": "music",
       "action_timeout_seconds": 15
     }
-  ]
+  ],
+  "music": {}
 }

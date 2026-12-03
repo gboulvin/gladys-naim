@@ -1,21 +1,33 @@
 # Naim
 
-Integración de Naim para Gladys Assistant.
+Controle sus streamers Naim (Uniti, Star, Atom, Nova, Mu-so, ND5 XS 2...) desde Gladys, solo por su red local: sin cuenta y sin nube.
 
 ## Instalación
 
-1. En Gladys, abra **Integraciones** y luego la tienda de integraciones externas.
+1. En Gladys, abra **Integraciones** y después la tienda de integraciones externas.
 2. Busque **Naim** y haga clic en **Instalar**.
-3. Espere a que el contenedor arranque: la integración aparece en la lista.
+3. Espere a que arranque el contenedor: la integración aparece en la lista.
 
 ## Configuración
 
-Abra la pestaña **Configuración** de la integración y rellene los campos solicitados. Cada campo se explica directamente en la pantalla. Guarde: la integración se conecta y muestra su estado.
+Abra la pestaña **Configuración** y rellene:
 
-## Uso
+- **Dirección del streamer**: la dirección IP o el nombre de host del streamer. Asígnele una dirección fija (reserva DHCP en su router), porque el dispositivo de Gladys está ligado a ella.
+- **Puerto de la API**: 15081 salvo cambio.
+- **Intervalo de actualización**: frecuencia de lectura del streamer (mínimo un minuto).
 
-Los dispositivos encontrados por la integración aparecen en Gladys. Puede añadirlos a sus paneles y usarlos en sus escenas.
+El botón **Probar la conexión** comprueba que el streamer responde.
+
+## Dispositivos
+
+Descubra el dispositivo **Naim streamer** en Gladys y añádalo. Expone el encendido, el estado de reproducción (reproducir, pausa, detener), el título, el artista, el álbum y la carátula, el volumen, el silencio y los botones anterior / siguiente.
+
+## Escenas y paneles
+
+- **Disparadores**: _Pista cambiada_ (variables: título, artista, álbum) y _Encendido cambiado_ (encendido o en espera).
+- **Acciones**: _Ajustar el volumen_ (0 a 100), _Controlar la reproducción_ (reproducir, pausa, detener, siguiente, anterior) y _Encender o poner en espera_.
+- **Widget**: _Naim en reproducción_ muestra el título, el artista y el volumen, con los botones anterior, reproducir/pausa, siguiente y encendido/espera.
 
 ## Ayuda
 
-¿Una pregunta o un problema? Pregunte en el [foro de la comunidad Gladys](https://community.gladysassistant.com) o abra un issue en el [repositorio de GitHub](https://github.com/gboulvin/gladys-naim/issues).
+¿Una pregunta o un problema? Pregunte en el [foro de la comunidad de Gladys](https://community.gladysassistant.com) o abra una incidencia en el [repositorio de GitHub](https://github.com/gboulvin/gladys-naim/issues).
