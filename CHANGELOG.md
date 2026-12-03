@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-03
+
 ### Added
 
 - Naim streamer device (music player): power, playback state, title, artist, album, artwork, volume, mute, previous and next, read over the streamer's local HTTP API.
@@ -25,4 +27,5 @@ the notes of the version's GitHub Release.
 
 - The `@gladysassistant/integration-sdk` dependency was already at its latest version (0.16.1): no upgrade needed.
 
-[Unreleased]: https://github.com/gboulvin/gladys-naim/commits/main
+[Unreleased]: https://github.com/gboulvin/gladys-naim/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/gboulvin/gladys-naim/releases/tag/v1.1.0
