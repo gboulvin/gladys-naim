@@ -1,6 +1,6 @@
 # Naim
 
-Naim-Integration für Gladys Assistant.
+Steuern Sie Ihre Naim-Streamer (Uniti, Star, Atom, Nova, Mu-so, ND5 XS 2...) aus Gladys, ausschließlich über Ihr Heimnetz: ohne Konto, ohne Cloud.
 
 ## Installation
 
@@ -10,12 +10,24 @@ Naim-Integration für Gladys Assistant.
 
 ## Konfiguration
 
-Öffnen Sie den Reiter **Konfiguration** der Integration und füllen Sie die angeforderten Felder aus. Jedes Feld wird direkt auf dem Bildschirm erklärt. Speichern Sie: Die Integration verbindet sich und zeigt ihren Status an.
+Öffnen Sie den Tab **Konfiguration** und füllen Sie aus:
 
-## Verwendung
+- **Adresse des Streamers**: IP-Adresse oder Hostname des Streamers. Weisen Sie ihm eine feste Adresse zu (DHCP-Reservierung im Router), da das Gladys-Gerät daran gebunden ist.
+- **API-Port**: 15081, sofern nicht geändert.
+- **Aktualisierungsintervall**: wie oft der Streamer gelesen wird (mindestens eine Minute).
 
-Die von der Integration gefundenen Geräte erscheinen in Gladys. Sie können sie zu Ihren Dashboards hinzufügen und in Ihren Szenen verwenden.
+Mit **Verbindung testen** prüfen Sie, ob der Streamer antwortet.
+
+## Geräte
+
+Suchen Sie das Gerät **Naim streamer** in Gladys und fügen Sie es hinzu. Es bietet Ein/Aus, den Wiedergabestatus (Wiedergabe, Pause, Stopp), Titel, Künstler, Album und Cover, Lautstärke, Stummschaltung sowie die Tasten Zurück / Weiter.
+
+## Szenen und Dashboards
+
+- **Auslöser**: _Titel gewechselt_ (Variablen: Titel, Künstler, Album) und _Stromstatus geändert_ (ein oder Standby).
+- **Aktionen**: _Lautstärke einstellen_ (0 bis 100), _Wiedergabe steuern_ (Wiedergabe, Pause, Stopp, weiter, zurück) und _Einschalten oder Standby_.
+- **Widget**: _Naim läuft gerade_ zeigt Titel, Künstler und Lautstärke mit den Tasten Zurück, Wiedergabe/Pause, Weiter und Ein/Standby.
 
 ## Hilfe
 
-Eine Frage oder ein Problem? Fragen Sie im [Forum der Gladys-Community](https://community.gladysassistant.com) oder eröffnen Sie ein Issue im [GitHub-Repository](https://github.com/gboulvin/gladys-naim/issues).
+Eine Frage oder ein Problem? Fragen Sie im [Gladys-Community-Forum](https://community.gladysassistant.com) oder eröffnen Sie ein Issue im [GitHub-Repository](https://github.com/gboulvin/gladys-naim/issues).

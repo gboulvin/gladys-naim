@@ -1,71 +1,65 @@
-import { test } from 'node:test';
+import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateWidgetContent } from '@gladysassistant/integration-sdk';
 import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
 import { buildDiscoveredDevices } from '../src/devices/index.js';
-import { simulateLanSession } from '../src/devices/plug.js';
-import { DEMO_STATUS_WIDGET, WIDGETS, refreshWidgets } from '../src/widgets.js';
+import { resetStreamerMemory } from '../src/devices/streamer.js';
+import { NOW_PLAYING_WIDGET, WIDGETS, refreshWidgets } from '../src/widgets.js';
 import { normalizeConfig } from '../src/config.js';
+import { fakeClient } from './helpers.js';
 
 const gladys = createFakeGladys();
-const config = normalizeConfig();
-const demoStatus = WIDGETS[DEMO_STATUS_WIDGET];
+const config = normalizeConfig({ host: '192.168.1.50' });
+const widget = WIDGETS[NOW_PLAYING_WIDGET];
+const getContent = () =>
+  widget.get(gladys, { settings: {}, language: 'en', units: 'metric', config });
 
-// What the SDK passes to onWidgetGet, plus the config index.js adds.
-const getContent = (cfg = config) =>
-  demoStatus.get(gladys, { settings: {}, language: 'en', units: 'metric', config: cfg });
+beforeEach(() => resetStreamerMemory());
 
-test('the demo_status content is rendered exactly as sent', async () => {
-  // [] = nothing the core would drop, truncate or trim to the content budget.
+test('the now_playing content is rendered exactly as sent', async () => {
   assert.deepEqual(validateWidgetContent(await getContent()), []);
-});
-
-test('the degraded plug connection content is valid too', async () => {
-  simulateLanSession(false);
-  try {
-    const content = await getContent();
-    assert.deepEqual(validateWidgetContent(content), []);
-    const status = content.components.find((component) => component.type === 'status');
-    assert.ok(
-      status.items.some((item) => item.color === 'warning'),
-      'degraded shows a warning',
-    );
-  } finally {
-    simulateLanSession(true);
-  }
 });
 
 test('the live tiles reference features the integration publishes', async () => {
   const featureIds = new Set(
-    buildDiscoveredDevices(gladys, config).flatMap((device) =>
-      device.features.map((feature) => feature.external_id),
-    ),
+    buildDiscoveredDevices(gladys, config).flatMap((d) => d.features.map((f) => f.external_id)),
   );
-  const liveTiles = (await getContent()).components.filter((c) => c.device_feature);
-  assert.ok(liveTiles.length > 0, 'the template demonstrates a device-bound tile');
-  for (const tile of liveTiles) {
-    assert.ok(featureIds.has(tile.device_feature), `unknown feature ${tile.device_feature}`);
+  const tiles = (await getContent()).components.filter((c) => c.device_feature);
+  assert.ok(tiles.length > 0);
+  for (const tile of tiles) assert.ok(featureIds.has(tile.device_feature), tile.device_feature);
+});
+
+test('every button is handled and answers a short multi-language toast', async () => {
+  const buttons = (await getContent()).components.filter((c) => c.type === 'button');
+  assert.ok(buttons.length > 0);
+  for (const { action } of buttons) {
+    const client = fakeClient();
+    const message = await widget.action(gladys, { actionKey: action.key, config, client });
+    assert.ok(message.en && message.fr && message.de && message.es);
+    assert.ok(message.en.length <= 200);
   }
 });
 
-test('every button action of the content is handled and answers a short toast', async () => {
-  const buttons = (await getContent()).components.filter((c) => c.type === 'button' && c.action);
-  assert.ok(buttons.length > 0, 'the template demonstrates a widget action');
-  for (const { action } of buttons) {
-    const message = await demoStatus.action(gladys, {
-      actionKey: action.key,
-      params: action.params ?? {},
-      settings: {},
-      config,
-    });
-    assert.ok(message.en, 'the toast carries at least the mandatory `en` text');
-    assert.ok(message.en.length <= 200, 'toasts are capped at 200 characters');
-  }
+test('play/pause toggles from what the streamer reports', async () => {
+  const client = fakeClient();
+  await widget.action(gladys, { actionKey: 'play_pause', config, client });
+  assert.deepEqual(client.calls, [['sendCommand', 'pause']]);
+  const idle = fakeClient({
+    nowPlaying: { playback_state: 0, title: '', artist: '', album: '', artwork_url: null },
+  });
+  await widget.action(gladys, { actionKey: 'play_pause', config, client: idle });
+  assert.deepEqual(idle.calls, [['sendCommand', 'play']]);
+});
+
+test('the power button toggles the streamer', async () => {
+  const client = fakeClient();
+  await widget.action(gladys, { actionKey: 'power', config, client });
+  assert.deepEqual(client.calls, [['setPower', 'standby']]);
 });
 
 test('an unknown widget action fails, so the user sees the error', async () => {
   await assert.rejects(
-    demoStatus.action(gladys, { actionKey: 'unknown', params: {}, settings: {}, config }),
+    widget.action(gladys, { actionKey: 'unknown', config }),
     /Unknown widget action/,
   );
 });
